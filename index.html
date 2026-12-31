@@ -1,0 +1,1373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Grade 6 Science: Earth Explorer Mastery Exam</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --font-display: 'Fredoka', system-ui, sans-serif;
+      --font-body: 'Nunito', system-ui, sans-serif;
+    }
+    body {
+      font-family: var(--font-body);
+      background: linear-gradient(135deg, #ecfdf5 0%, #e0f2fe 45%, #fef3c7 100%);
+      min-height: 100vh;
+    }
+    h1, h2, h3, .font-display {
+      font-family: var(--font-display);
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border: 2px solid rgba(255, 255, 255, 0.8);
+      box-shadow: 0 20px 45px -15px rgba(15, 118, 110, 0.18), 0 8px 18px -10px rgba(14, 116, 144, 0.12);
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #0d9488 0%, #0284c7 100%);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 24px -8px rgba(2, 132, 199, 0.45);
+    }
+    .btn-primary:active {
+      transform: translateY(0px);
+    }
+    .option-card {
+      transition: all 0.15s ease;
+    }
+    .option-card:hover:not(:disabled) {
+      transform: translateY(-2px);
+      border-color: #0ea5e9;
+      background-color: #f0f9ff;
+    }
+    .float-slow {
+      animation: floatY 3.6s ease-in-out infinite;
+    }
+    @keyframes floatY {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+    .pop-in {
+      animation: popIn 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.95) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    /* Confetti canvas */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9999;
+    }
+    /* Certificate Print Styling */
+    @media print {
+      body {
+        background: #ffffff !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      #certificate-section {
+        display: block !important;
+        box-shadow: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+      }
+      .certificate-frame {
+        border-width: 10px !important;
+        box-shadow: none !important;
+        page-break-inside: avoid;
+      }
+    }
+    .diagram-hotspot {
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .diagram-hotspot:hover {
+      filter: brightness(1.08);
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased pb-12">
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Sticky Top Header (Shown during Quiz) -->
+  <header id="quiz-header" class="hidden no-print sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-teal-100 shadow-sm">
+    <div class="max-w-4xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-teal-500 to-sky-500 flex items-center justify-center text-white font-display font-bold shadow">
+          <span id="header-q-num">1</span>
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Question <span id="progress-text">1 / 24</span></span>
+            <span id="dok-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">DOK 1</span>
+          </div>
+          <div class="w-40 sm:w-56 h-2.5 bg-slate-200 rounded-full overflow-hidden mt-1">
+            <div id="progress-bar" class="h-full bg-gradient-to-r from-teal-500 via-sky-500 to-amber-400 transition-all duration-300" style="width: 4%"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <div class="bg-amber-50 border border-amber-200 rounded-xl px-3 py-1.5 flex items-center gap-1.5">
+          <span class="text-amber-500 text-lg">⭐</span>
+          <span class="text-sm font-extrabold text-amber-800"><span id="live-score">0</span> / 100 pts</span>
+        </div>
+        <button id="toggle-hint-btn" onclick="toggleHint()" class="text-xs sm:text-sm font-bold px-3 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 transition">
+          💡 Study Hint
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-4xl mx-auto px-4 pt-6 sm:pt-10">
+
+    <!-- SCREEN 1: WELCOME -->
+    <section id="welcome-screen" class="glass-card rounded-3xl p-6 sm:p-10 pop-in">
+      <div class="flex flex-col md:flex-row items-center gap-6 md:gap-8">
+        <!-- Eco-Bot Mascot -->
+        <div class="shrink-0 float-slow">
+          <svg width="130" height="130" viewBox="0 0 140 140" class="drop-shadow-lg">
+            <defs>
+              <linearGradient id="botBody" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#14b8a6"/>
+                <stop offset="100%" stop-color="#0284c7"/>
+              </linearGradient>
+            </defs>
+            <!-- Antenna -->
+            <line x1="70" y1="16" x2="70" y2="34" stroke="#0f766e" stroke-width="5" stroke-linecap="round"/>
+            <path d="M70 16 C56 6, 48 22, 70 24 C92 22, 84 6, 70 16 Z" fill="#22c55e"/>
+            <!-- Ears -->
+            <rect x="18" y="60" width="14" height="28" rx="7" fill="#f59e0b"/>
+            <rect x="108" y="60" width="14" height="28" rx="7" fill="#f59e0b"/>
+            <!-- Head -->
+            <rect x="28" y="34" width="84" height="72" rx="26" fill="url(#botBody)"/>
+            <!-- Screen face -->
+            <rect x="40" y="48" width="60" height="38" rx="14" fill="#0f172a"/>
+            <!-- Eyes -->
+            <circle cx="56" cy="65" r="7" fill="#38bdf8"/>
+            <circle cx="84" cy="65" r="7" fill="#38bdf8"/>
+            <circle cx="58" cy="63" r="2.5" fill="#ffffff"/>
+            <circle cx="86" cy="63" r="2.5" fill="#ffffff"/>
+            <!-- Smile -->
+            <path d="M60 76 Q70 84 80 76" stroke="#34d399" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+            <!-- Badge -->
+            <circle cx="70" cy="116" r="14" fill="#fef3c7" stroke="#f59e0b" stroke-width="3"/>
+            <text x="70" y="121" text-anchor="middle" font-size="14">🌍</text>
+          </svg>
+        </div>
+
+        <div class="text-center md:text-left flex-1">
+          <span class="inline-block px-3 py-1 rounded-full bg-teal-100 text-teal-800 font-bold text-xs uppercase tracking-wider mb-2">
+            Earth Explorer Science Quest
+          </span>
+          <h1 class="text-3xl sm:text-4xl font-display font-bold text-slate-900 leading-tight">
+            Grade 6 Science: <span class="text-transparent bg-clip-text bg-gradient-to-r from-teal-600 to-sky-600">Earth Explorer Mastery Exam</span>
+          </h1>
+          <p class="mt-3 text-slate-600 font-semibold text-base sm:text-lg">
+            Hi Explorer! Ready to master Renewable Resources, Pollution, Aquifers &amp; Soil Layers? Complete all <strong>24 interactive missions</strong>, get instant coaching from <strong>Eco-Bot</strong>, and earn your official printable certificate!
+          </p>
+        </div>
+      </div>
+
+      <!-- DOK Level Badges -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-8">
+        <div class="rounded-2xl p-3.5 bg-emerald-50 border-2 border-emerald-200 text-center">
+          <div class="text-xs font-extrabold text-emerald-700 uppercase">DOK 1 • 21 pts</div>
+          <div class="font-display font-bold text-emerald-900 text-sm sm:text-base mt-0.5">Recall &amp; Discover</div>
+          <div class="text-xs text-emerald-700 mt-0.5">Questions 1–7</div>
+        </div>
+        <div class="rounded-2xl p-3.5 bg-sky-50 border-2 border-sky-200 text-center">
+          <div class="text-xs font-extrabold text-sky-700 uppercase">DOK 2 • 28 pts</div>
+          <div class="font-display font-bold text-sky-900 text-sm sm:text-base mt-0.5">Skill &amp; Concept</div>
+          <div class="text-xs text-sky-700 mt-0.5">Questions 8–14</div>
+        </div>
+        <div class="rounded-2xl p-3.5 bg-amber-50 border-2 border-amber-200 text-center">
+          <div class="text-xs font-extrabold text-amber-700 uppercase">DOK 3 • 30 pts</div>
+          <div class="font-display font-bold text-amber-900 text-sm sm:text-base mt-0.5">Strategic Thinking</div>
+          <div class="text-xs text-amber-700 mt-0.5">Questions 15–20</div>
+        </div>
+        <div class="rounded-2xl p-3.5 bg-rose-50 border-2 border-rose-200 text-center">
+          <div class="text-xs font-extrabold text-rose-700 uppercase">DOK 4 • 21 pts</div>
+          <div class="font-display font-bold text-rose-900 text-sm sm:text-base mt-0.5">Real-World Mission</div>
+          <div class="text-xs text-rose-700 mt-0.5">Questions 21–24</div>
+        </div>
+      </div>
+
+      <!-- Student Name & Date Form -->
+      <div class="mt-8 bg-slate-50 rounded-2xl p-5 border border-slate-200">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="sm:col-span-2">
+            <label for="student-name" class="block text-sm font-bold text-slate-700 mb-1.5">Student's Full Name (for your Certificate) <span class="text-rose-500">*</span></label>
+            <input id="student-name" type="text" placeholder="e.g., Maya Ahmed" class="w-full px-4 py-3 rounded-xl border-2 border-slate-300 focus:border-teal-500 focus:outline-none font-bold text-slate-800 bg-white" />
+            <p id="name-error" class="hidden text-xs font-bold text-rose-600 mt-1">Please enter your name so Eco-Bot can prepare your certificate!</p>
+          </div>
+          <div>
+            <label for="exam-date" class="block text-sm font-bold text-slate-700 mb-1.5">Date</label>
+            <input id="exam-date" type="date" class="w-full px-4 py-3 rounded-xl border-2 border-slate-300 focus:border-teal-500 focus:outline-none font-bold text-slate-800 bg-white" />
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-7 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div class="text-sm font-bold text-slate-600 flex items-center gap-2">
+          <span>🎯</span> <span>Total Score: <strong>100 Marks</strong> • Instant Feedback + Diagrams</span>
+        </div>
+        <button onclick="startExam()" class="btn-primary w-full sm:w-auto px-8 py-4 rounded-2xl text-white font-display font-bold text-lg shadow-lg flex items-center justify-center gap-2">
+          🚀 Start My Science Quest!
+        </button>
+      </div>
+    </section>
+
+    <!-- SCREEN 2: ACTIVE QUESTION -->
+    <section id="quiz-screen" class="hidden glass-card rounded-3xl p-5 sm:p-8 pop-in">
+      <!-- Eco-Bot micro-message -->
+      <div class="flex items-center justify-between flex-wrap gap-2 mb-4">
+        <div class="inline-flex items-center gap-2 bg-teal-50 border border-teal-200 px-3 py-1.5 rounded-full">
+          <span class="text-base">🤖</span>
+          <span id="ecobot-cheer" class="text-xs sm:text-sm font-bold text-teal-800">Eco-Bot: You've got this! Read carefully.</span>
+        </div>
+        <span id="question-points-badge" class="text-xs font-extrabold uppercase tracking-wider px-3 py-1.5 rounded-full bg-slate-100 text-slate-700">3 pts</span>
+      </div>
+
+      <!-- Hint Box -->
+      <div id="hint-box" class="hidden mb-4 bg-amber-50 border-2 border-amber-200 rounded-2xl p-4 text-sm font-semibold text-amber-900">
+        <strong class="font-display">💡 Study Hint:</strong> <span id="hint-text"></span>
+      </div>
+
+      <!-- Question Title -->
+      <h2 id="question-prompt" class="text-xl sm:text-2xl font-display font-bold text-slate-900 leading-snug"></h2>
+      <p id="question-subtext" class="text-sm sm:text-base font-semibold text-slate-600 mt-1.5"></p>
+
+      <!-- Visual Diagram Container (if applicable) -->
+      <div id="diagram-container" class="hidden my-5 bg-slate-50 rounded-2xl border-2 border-slate-200 p-3 sm:p-4 overflow-x-auto"></div>
+
+      <!-- Interactive Answer Area -->
+      <div id="answer-area" class="mt-5"></div>
+
+      <!-- Submit Button -->
+      <div id="submit-row" class="mt-6 flex flex-wrap items-center justify-between gap-3">
+        <div id="validation-msg" class="text-sm font-bold text-rose-600"></div>
+        <button id="submit-btn" onclick="submitCurrentAnswer()" class="btn-primary px-7 py-3 rounded-2xl text-white font-display font-bold text-base shadow">
+          ✅ Check My Answer
+        </button>
+      </div>
+
+      <!-- Instant Feedback Box -->
+      <div id="feedback-box" class="hidden mt-6 rounded-2xl p-5 border-2 pop-in">
+        <div class="flex items-start gap-3">
+          <div id="feedback-icon" class="text-3xl shrink-0">🌟</div>
+          <div class="flex-1">
+            <div class="flex items-center justify-between flex-wrap gap-2">
+              <h3 id="feedback-title" class="font-display font-bold text-xl"></h3>
+              <span id="feedback-pts" class="text-xs font-extrabold px-3 py-1 rounded-full bg-white/80"></span>
+            </div>
+            <p id="feedback-explanation" class="mt-2 text-sm sm:text-base font-semibold leading-relaxed"></p>
+            <p id="feedback-ecobot" class="mt-2 text-xs sm:text-sm font-bold italic opacity-90"></p>
+          </div>
+        </div>
+        <div class="mt-4 flex justify-end">
+          <button id="next-btn" onclick="nextQuestion()" class="btn-primary px-6 py-3 rounded-xl text-white font-display font-bold shadow">
+            Next Question ➜
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 3: RESULTS DASHBOARD -->
+    <section id="results-screen" class="hidden no-print space-y-6 pop-in">
+      <div class="glass-card rounded-3xl p-6 sm:p-10 text-center">
+        <div class="text-5xl mb-2">🏆</div>
+        <span class="inline-block px-3 py-1 rounded-full bg-amber-100 text-amber-800 font-bold text-xs uppercase tracking-wider">Mission Complete!</span>
+        <h2 class="text-3xl sm:text-4xl font-display font-bold text-slate-900 mt-2">
+          Awesome Work, <span id="res-student-name" class="text-teal-600">Explorer</span>!
+        </h2>
+        <div class="mt-4 flex flex-wrap items-center justify-center gap-4">
+          <div class="bg-gradient-to-br from-teal-500 to-sky-600 text-white rounded-3xl px-8 py-5 shadow-lg">
+            <div class="text-xs font-bold uppercase tracking-wider opacity-90">Final Score</div>
+            <div class="text-4xl sm:text-5xl font-display font-bold mt-1"><span id="res-total-score">0</span> <span class="text-xl opacity-85">/ 100</span></div>
+            <div class="text-sm font-bold mt-1" id="res-percent">0%</div>
+          </div>
+          <div class="bg-amber-50 border-2 border-amber-200 rounded-3xl px-7 py-5 text-left">
+            <div class="text-xs font-bold uppercase tracking-wider text-amber-700">Mastery Rank</div>
+            <div id="res-badge" class="text-2xl font-display font-bold text-amber-900 mt-1">Master Earth Scientist</div>
+            <div id="res-badge-msg" class="text-sm font-semibold text-amber-800 mt-1 max-w-xs">You crushed Grade 6 Science!</div>
+          </div>
+        </div>
+
+        <!-- DOK Breakdown -->
+        <div class="mt-8 text-left">
+          <h3 class="font-display font-bold text-lg text-slate-800 mb-3">📊 Score Breakdown by DOK Level</h3>
+          <div id="dok-breakdown-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
+          <button onclick="showCertificate()" class="btn-primary px-7 py-3.5 rounded-2xl text-white font-display font-bold shadow-lg text-base">
+            🎓 View &amp; Print My Certificate
+          </button>
+          <button id="retry-missed-btn" onclick="retryMissed()" class="px-6 py-3.5 rounded-2xl bg-amber-100 hover:bg-amber-200 text-amber-900 border-2 border-amber-300 font-display font-bold text-base transition">
+            🔁 Practice Missed Questions
+          </button>
+          <button onclick="restartExam()" class="px-6 py-3.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 border-2 border-slate-300 font-display font-bold text-base transition">
+            🔄 Restart Full Exam
+          </button>
+        </div>
+      </div>
+
+      <!-- Review Missed Questions -->
+      <div id="missed-review-card" class="glass-card rounded-3xl p-6 sm:p-8">
+        <h3 class="font-display font-bold text-xl text-slate-900 mb-4">📝 Learning Review (Questions to Revisit)</h3>
+        <div id="missed-review-list" class="space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- SCREEN 4: CERTIFICATE -->
+    <section id="certificate-section" class="hidden pop-in">
+      <div class="no-print mb-4 flex flex-wrap items-center justify-between gap-3">
+        <button onclick="backToResults()" class="px-4 py-2 rounded-xl bg-white border border-slate-300 font-bold text-slate-700 hover:bg-slate-50">
+          ← Back to Results
+        </button>
+        <button onclick="window.print()" class="btn-primary px-6 py-2.5 rounded-xl text-white font-display font-bold shadow">
+          🖨️ Print / Save as PDF
+        </button>
+      </div>
+
+      <div class="certificate-frame bg-white rounded-3xl p-6 sm:p-12 border-[12px] border-double border-teal-700 shadow-2xl relative overflow-hidden">
+        <!-- Corner accents -->
+        <div class="absolute top-3 left-3 w-12 h-12 border-t-4 border-l-4 border-amber-400 rounded-tl-xl"></div>
+        <div class="absolute top-3 right-3 w-12 h-12 border-t-4 border-r-4 border-amber-400 rounded-tr-xl"></div>
+        <div class="absolute bottom-3 left-3 w-12 h-12 border-b-4 border-l-4 border-amber-400 rounded-bl-xl"></div>
+        <div class="absolute bottom-3 right-3 w-12 h-12 border-b-4 border-r-4 border-amber-400 rounded-br-xl"></div>
+
+        <div class="text-center relative z-10">
+          <div class="flex justify-center mb-3">
+            <svg width="88" height="88" viewBox="0 0 100 100">
+              <circle cx="50" cy="46" r="34" fill="#fef3c7" stroke="#d97706" stroke-width="4"/>
+              <circle cx="50" cy="46" r="27" fill="none" stroke="#0d9488" stroke-width="2" stroke-dasharray="4 3"/>
+              <path d="M36 74 L28 96 L44 88 L50 96 L50 76 Z" fill="#0d9488"/>
+              <path d="M64 74 L72 96 L56 88 L50 96 L50 76 Z" fill="#0284c7"/>
+              <text x="50" y="54" text-anchor="middle" font-size="28">🌍</text>
+            </svg>
+          </div>
+          <div class="text-xs sm:text-sm font-extrabold uppercase tracking-[0.25em] text-teal-700">Earth Explorer Science Quest</div>
+          <h1 class="text-3xl sm:text-5xl font-display font-bold text-slate-900 mt-1">Certificate of Science Mastery</h1>
+          <p class="mt-5 text-slate-500 font-semibold text-base sm:text-lg italic">This proudly certifies that</p>
+          <div id="cert-name" class="mt-2 text-3xl sm:text-5xl font-display font-bold text-transparent bg-clip-text bg-gradient-to-r from-teal-700 to-sky-700 pb-1 border-b-2 border-amber-300 inline-block px-6">
+            Student Name
+          </div>
+          <p class="mt-5 max-w-2xl mx-auto text-slate-700 font-semibold text-sm sm:text-base leading-relaxed">
+            has successfully completed the <strong>Grade 6 Science: Semester 1 Final Practice Exam</strong>, demonstrating mastery across <strong>Earth's Natural Resources, Environmental Pollution, Water Systems &amp; Aquifers, and Soil Horizons</strong>.
+          </p>
+
+          <div class="mt-7 grid grid-cols-3 gap-4 max-w-xl mx-auto bg-teal-50/70 rounded-2xl p-4 border border-teal-200">
+            <div>
+              <div class="text-xs font-bold uppercase text-teal-700">Score</div>
+              <div id="cert-score" class="text-xl sm:text-2xl font-display font-bold text-slate-900">0 / 100</div>
+            </div>
+            <div>
+              <div class="text-xs font-bold uppercase text-teal-700">Mastery Rank</div>
+              <div id="cert-rank" class="text-sm sm:text-lg font-display font-bold text-amber-700">Earth Explorer</div>
+            </div>
+            <div>
+              <div class="text-xs font-bold uppercase text-teal-700">Date</div>
+              <div id="cert-date" class="text-sm sm:text-lg font-display font-bold text-slate-900">Today</div>
+            </div>
+          </div>
+
+          <div class="mt-10 flex flex-col sm:flex-row items-center justify-around gap-6 pt-4">
+            <div class="text-center">
+              <div class="font-display text-2xl text-teal-800 italic">Eco-Bot &amp; Senior Science Mentor</div>
+              <div class="h-0.5 w-56 bg-slate-400 mx-auto mt-1"></div>
+              <div class="text-xs font-bold uppercase tracking-wider text-slate-500 mt-1">Authorized Signature</div>
+            </div>
+            <div class="text-center">
+              <div class="font-display text-xl text-amber-700">DOK 1–4 Verified</div>
+              <div class="h-0.5 w-44 bg-slate-400 mx-auto mt-1"></div>
+              <div class="text-xs font-bold uppercase tracking-wider text-slate-500 mt-1">Grade 6 Earth Science</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // ============================================================
+    // 1. SVG DIAGRAMS & ILLUSTRATIONS
+    // ============================================================
+    function getAquiferSVG(labelsMode = 'letters') {
+      const lbl = {
+        A: labelsMode === 'letters' ? 'A' : 'Infiltration',
+        B: labelsMode === 'letters' ? 'B' : 'Unsaturated Zone',
+        C: labelsMode === 'letters' ? 'C' : 'Water Table',
+        D: labelsMode === 'letters' ? 'D' : 'Aquifer',
+        E: labelsMode === 'letters' ? 'E' : 'Bedrock'
+      };
+      return `
+      <svg viewBox="0 0 640 310" class="w-full max-w-2xl mx-auto rounded-xl border border-slate-200 bg-sky-50">
+        <!-- Sky & Rain -->
+        <rect x="0" y="0" width="640" height="72" fill="#e0f2fe"/>
+        <g stroke="#0284c7" stroke-width="2.5" stroke-linecap="round">
+          <line x1="80" y1="12" x2="72" y2="34"/><line x1="150" y1="18" x2="142" y2="40"/>
+          <line x1="240" y1="10" x2="232" y2="32"/><line x1="330" y1="16" x2="322" y2="38"/>
+          <line x1="430" y1="12" x2="422" y2="34"/><line x1="530" y1="18" x2="522" y2="40"/>
+        </g>
+        <!-- Grass Surface -->
+        <rect x="0" y="64" width="640" height="14" fill="#22c55e"/>
+        <!-- Unsaturated Zone -->
+        <rect x="0" y="78" width="640" height="72" fill="#d6b48c"/>
+        <!-- Dots for air + moisture -->
+        <g fill="#a16207" opacity="0.45">
+          <circle cx="60" cy="100" r="3"/><circle cx="130" cy="120" r="4"/><circle cx="210" cy="95" r="3"/>
+          <circle cx="380" cy="115" r="4"/><circle cx="480" cy="98" r="3"/><circle cx="560" cy="125" r="4"/>
+        </g>
+        <!-- Infiltration arrow -->
+        <path d="M295 55 L295 130" stroke="#0369a1" stroke-width="8" stroke-linecap="round"/>
+        <polygon points="282,126 308,126 295,146" fill="#0369a1"/>
+        <!-- Water Table (dashed blue line) -->
+        <line x1="0" y1="150" x2="640" y2="150" stroke="#0284c7" stroke-width="5" stroke-dasharray="14 8"/>
+        <!-- Aquifer (Saturated gravel + blue water) -->
+        <rect x="0" y="150" width="640" height="92" fill="#38bdf8" opacity="0.55"/>
+        <g fill="#64748b" stroke="#475569" stroke-width="1">
+          <circle cx="70" cy="185" r="14"/><circle cx="145" cy="212" r="16"/><circle cx="220" cy="180" r="12"/>
+          <circle cx="300" cy="215" r="15"/><circle cx="390" cy="190" r="17"/><circle cx="470" cy="216" r="13"/>
+          <circle cx="550" cy="185" r="16"/>
+        </g>
+        <!-- Impermeable Bedrock -->
+        <rect x="0" y="242" width="640" height="68" fill="#475569"/>
+        <path d="M0 242 L210 242 L220 310 L0 310 Z" fill="#334155"/>
+        <path d="M430 242 L640 242 L640 310 L420 310 Z" fill="#334155"/>
+        <!-- Labels -->
+        <g font-family="Fredoka, sans-serif" font-weight="700" font-size="14">
+          <rect x="312" y="84" width="${labelsMode==='letters'?34:108}" height="26" rx="13" fill="#0369a1"/>
+          <text x="${labelsMode==='letters'?329:366}" y="102" text-anchor="middle" fill="#fff">${lbl.A}</text>
+
+          <rect x="42" y="100" width="${labelsMode==='letters'?34:140}" height="26" rx="13" fill="#92400e"/>
+          <text x="${labelsMode==='letters'?59:112}" y="118" text-anchor="middle" fill="#fff">${lbl.B}</text>
+
+          <rect x="460" y="137" width="${labelsMode==='letters'?34:112}" height="26" rx="13" fill="#0284c7"/>
+          <text x="${labelsMode==='letters'?477:516}" y="155" text-anchor="middle" fill="#fff">${lbl.C}</text>
+
+          <rect x="42" y="182" width="${labelsMode==='letters'?34:96}" height="26" rx="13" fill="#0f766e"/>
+          <text x="${labelsMode==='letters'?59:90}" y="200" text-anchor="middle" fill="#fff">${lbl.D}</text>
+
+          <rect x="260" y="262" width="${labelsMode==='letters'?34:96}" height="26" rx="13" fill="#1e293b"/>
+          <text x="${labelsMode==='letters'?277:308}" y="280" text-anchor="middle" fill="#fff">${lbl.E}</text>
+        </g>
+      </svg>`;
+    }
+
+    function getSoilSVG(labelsMode = 'letters') {
+      const lbl = {
+        O: labelsMode === 'letters' ? 'Layer 1' : 'O Horizon: Humus',
+        A: labelsMode === 'letters' ? 'Layer 2' : 'A Horizon: Topsoil',
+        B: labelsMode === 'letters' ? 'Layer 3' : 'B Horizon: Subsoil',
+        C: labelsMode === 'letters' ? 'Layer 4' : 'C Horizon: Weathered Rock',
+        R: labelsMode === 'letters' ? 'Layer 5' : 'R Horizon: Bedrock'
+      };
+      return `
+      <svg viewBox="0 0 600 320" class="w-full max-w-xl mx-auto rounded-xl border border-slate-200 bg-white">
+        <!-- O Horizon -->
+        <rect x="30" y="16" width="290" height="42" rx="6" fill="#2e1a12"/>
+        <text x="50" y="42" font-size="14" fill="#86efac" font-weight="700">🍃 🍂 Organic leaves</text>
+        <!-- A Horizon -->
+        <rect x="30" y="58" width="290" height="62" fill="#5c3a21"/>
+        <path d="M90 58 Q95 85 82 108 M175 58 Q165 82 182 110 M240 58 Q250 78 235 98" stroke="#fde68a" stroke-width="2" fill="none" opacity="0.7"/>
+        <text x="200" y="96" font-size="16">🪱</text>
+        <!-- B Horizon -->
+        <rect x="30" y="120" width="290" height="68" fill="#a0522d"/>
+        <circle cx="95" cy="152" r="5" fill="#d97706" opacity="0.7"/>
+        <circle cx="215" cy="164" r="6" fill="#d97706" opacity="0.7"/>
+        <!-- C Horizon -->
+        <rect x="30" y="188" width="290" height="62" fill="#a8a29e"/>
+        <ellipse cx="95" cy="218" rx="22" ry="14" fill="#78716c"/>
+        <ellipse cx="195" cy="222" rx="26" ry="15" fill="#57534e"/>
+        <ellipse cx="268" cy="212" rx="18" ry="12" fill="#78716c"/>
+        <!-- R Horizon -->
+        <rect x="30" y="250" width="290" height="54" rx="4" fill="#475569"/>
+        <path d="M140 250 L132 304 M235 250 L242 304" stroke="#1e293b" stroke-width="3"/>
+        <!-- Callout Arrows & Labels -->
+        <g font-family="Fredoka, sans-serif" font-weight="700" font-size="14" fill="#0f172a">
+          <line x1="322" y1="37" x2="352" y2="37" stroke="#0f766e" stroke-width="3"/>
+          <rect x="355" y="21" width="215" height="32" rx="10" fill="#ecfdf5" stroke="#10b981" stroke-width="2"/>
+          <text x="462" y="42" text-anchor="middle">${lbl.O}</text>
+
+          <line x1="322" y1="89" x2="352" y2="89" stroke="#92400e" stroke-width="3"/>
+          <rect x="355" y="73" width="215" height="32" rx="10" fill="#fef3c7" stroke="#f59e0b" stroke-width="2"/>
+          <text x="462" y="94" text-anchor="middle">${lbl.A}</text>
+
+          <line x1="322" y1="154" x2="352" y2="154" stroke="#c2410c" stroke-width="3"/>
+          <rect x="355" y="138" width="215" height="32" rx="10" fill="#ffedd5" stroke="#fb923c" stroke-width="2"/>
+          <text x="462" y="159" text-anchor="middle">${lbl.B}</text>
+
+          <line x1="322" y1="219" x2="352" y2="219" stroke="#57534e" stroke-width="3"/>
+          <rect x="355" y="203" width="215" height="32" rx="10" fill="#f1f5f9" stroke="#94a3b8" stroke-width="2"/>
+          <text x="462" y="224" text-anchor="middle">${lbl.C}</text>
+
+          <line x1="322" y1="277" x2="352" y2="277" stroke="#334155" stroke-width="3"/>
+          <rect x="355" y="261" width="215" height="32" rx="10" fill="#e2e8f0" stroke="#475569" stroke-width="2"/>
+          <text x="462" y="282" text-anchor="middle">${lbl.R}</text>
+        </g>
+      </svg>`;
+    }
+
+    function getTwoSitesSVG() {
+      return `
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div class="bg-white p-3 rounded-xl border-2 border-slate-200 text-center">
+          <div class="font-display font-bold text-slate-800 mb-2">Site A: Solid Granite Above</div>
+          <svg viewBox="0 0 240 150" class="w-full rounded-lg">
+            <rect x="0" y="0" width="240" height="22" fill="#22c55e"/>
+            <rect x="0" y="22" width="240" height="62" fill="#64748b"/>
+            <text x="120" y="58" text-anchor="middle" fill="#fff" font-weight="700" font-size="13">Unbroken Granite (Impermeable)</text>
+            <rect x="0" y="84" width="240" height="44" fill="#38bdf8" opacity="0.5"/>
+            <text x="120" y="110" text-anchor="middle" fill="#0c4a6e" font-weight="700" font-size="12">Water cannot easily enter</text>
+            <rect x="0" y="128" width="240" height="22" fill="#334155"/>
+          </svg>
+        </div>
+        <div class="bg-white p-3 rounded-xl border-2 border-teal-300 text-center">
+          <div class="font-display font-bold text-teal-800 mb-2">Site B: Gravel &amp; Limestone</div>
+          <svg viewBox="0 0 240 150" class="w-full rounded-lg">
+            <rect x="0" y="0" width="240" height="22" fill="#22c55e"/>
+            <rect x="0" y="22" width="240" height="58" fill="#d6b48c"/>
+            <text x="120" y="55" text-anchor="middle" fill="#78350f" font-weight="700" font-size="12">Loose Gravel &amp; Limestone</text>
+            <rect x="0" y="80" width="240" height="46" fill="#38bdf8" opacity="0.65"/>
+            <text x="120" y="108" text-anchor="middle" fill="#0c4a6e" font-weight="700" font-size="12">Full Aquifer (Groundwater)</text>
+            <rect x="0" y="126" width="240" height="24" fill="#475569"/>
+            <text x="120" y="142" text-anchor="middle" fill="#fff" font-weight="700" font-size="11">Clay Bedrock</text>
+          </svg>
+        </div>
+      </div>`;
+    }
+
+    function getPollutionCardsSVG() {
+      return `
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
+        <div class="bg-slate-100 p-2 rounded-xl border border-slate-300">
+          <div class="text-2xl">🏭🌫️</div>
+          <div class="text-xs font-bold text-slate-700 mt-1">Smog &amp; Exhaust</div>
+        </div>
+        <div class="bg-emerald-50 p-2 rounded-xl border border-emerald-300">
+          <div class="text-2xl">🧪🐟</div>
+          <div class="text-xs font-bold text-emerald-800 mt-1">Algal Blooms</div>
+        </div>
+        <div class="bg-amber-50 p-2 rounded-xl border border-amber-300">
+          <div class="text-2xl">🗑️🔋</div>
+          <div class="text-xs font-bold text-amber-800 mt-1">E-Waste &amp; Plastics</div>
+        </div>
+        <div class="bg-orange-50 p-2 rounded-xl border border-orange-300">
+          <div class="text-2xl">🪓🌲</div>
+          <div class="text-xs font-bold text-orange-800 mt-1">Tree Clearing</div>
+        </div>
+      </div>`;
+    }
+
+    // ============================================================
+    // 2. COMPLETE 24-QUESTION BANK (100 TOTAL POINTS)
+    // ============================================================
+    const questions = [
+      // --- DOK 1: Recall & Discover (Q1–Q7, 3 pts each = 21 pts) ---
+      {
+        id: 1, dok: 1, pts: 3, type: 'mcq',
+        prompt: 'What is a natural resource, and how are natural resources classified?',
+        hint: 'Think about where these materials come from and how fast Earth can replace them.',
+        options: [
+          'Any material or energy source provided by nature that humans use to survive, classified as Renewable or Nonrenewable.',
+          'Any factory-made product that humans buy, classified as Cheap or Expensive.',
+          'Only water and sunlight found on Earth, classified as Wet or Dry.',
+          'Underground rocks that never change, classified as Hard or Soft.'
+        ],
+        correct: 0,
+        explanation: 'A natural resource is any material or energy source provided by nature that humans use to survive and meet their needs. They are classified into Renewable (replaced in a human lifetime) and Nonrenewable (take millions of years to form).'
+      },
+      {
+        id: 2, dok: 1, pts: 3, type: 'mcq',
+        prompt: 'Which group contains ONLY renewable natural resources?',
+        hint: 'Renewable resources can be replenished in a short period of time during a human lifetime.',
+        options: [
+          'Coal, petroleum, natural gas, and iron ore',
+          'Sunlight (solar), wind, moving water (hydroelectric), biomass, and geothermal heat',
+          'Aluminum, copper, uranium, and wind',
+          'Petroleum, biomass, natural gas, and sunlight'
+        ],
+        correct: 1,
+        explanation: 'Sunlight (solar), wind, moving water (hydroelectric), biomass (wood, crops), and geothermal heat are all renewable resources that nature can replenish quickly.'
+      },
+      {
+        id: 3, dok: 1, pts: 3, type: 'mcq',
+        prompt: 'About 71% of Earth’s surface is covered by water. How much of that water is FRESHWATER?',
+        hint: 'Most of Earth’s water (about 97%) is salty ocean water!',
+        options: [
+          'About 71%',
+          'About 50%',
+          'About 25%',
+          'Less than 3%'
+        ],
+        correct: 3,
+        explanation: 'Roughly 97% of Earth’s water is salty ocean water, leaving LESS THAN 3% as freshwater!'
+      },
+      {
+        id: 4, dok: 1, pts: 3, type: 'match',
+        prompt: 'Label the Groundwater & Aquifer Cross-Section!',
+        subtext: 'Match each letter on the diagram to the correct scientific feature.',
+        diagram: () => getAquiferSVG('letters'),
+        hint: 'The dashed blue line separates air/moisture above from water-filled rock below.',
+        pairs: [
+          { label: 'Letter A (Blue arrow going down)', answer: 'Infiltration' },
+          { label: 'Letter B (Above the dashed line)', answer: 'Unsaturated Zone' },
+          { label: 'Letter C (Dashed blue boundary)', answer: 'Water Table' },
+          { label: 'Letter D (Water-filled gravel layer)', answer: 'Aquifer (Groundwater)' },
+          { label: 'Letter E (Solid bottom rock)', answer: 'Impermeable Bedrock' }
+        ],
+        choices: ['Infiltration', 'Unsaturated Zone', 'Water Table', 'Aquifer (Groundwater)', 'Impermeable Bedrock'],
+        explanation: 'Rainwater moves down via Infiltration through the Unsaturated Zone until it reaches the Water Table. Below that lies the Aquifer (groundwater), stopped from draining further by Impermeable Bedrock.'
+      },
+      {
+        id: 5, dok: 1, pts: 3, type: 'mcq',
+        prompt: 'Which set lists examples of PERMEABLE rocks (rocks with connected pores that let water pass through)?',
+        hint: 'Impermeable rocks like solid clay, shale, and unbroken granite block water.',
+        options: [
+          'Solid clay, shale, and unbroken granite',
+          'Sandstone, limestone, and loose gravel',
+          'Iron, copper, and aluminum',
+          'Solid granite, marble, and plastic'
+        ],
+        correct: 1,
+        explanation: 'Permeable rocks like sandstone, limestone, and loose gravel contain connected pores and cracks that allow water to pass through easily.'
+      },
+      {
+        id: 6, dok: 1, pts: 3, type: 'match',
+        prompt: 'Label the 5 Soil Profile Horizons from top to bottom!',
+        subtext: 'Match each layer on the diagram to its correct Horizon name.',
+        diagram: () => getSoilSVG('letters'),
+        hint: 'Think of the order: O - A - B - C - R!',
+        pairs: [
+          { label: 'Layer 1 (Dark organic surface)', answer: 'O Horizon (Humus)' },
+          { label: 'Layer 2 (Fertile, roots & worms)', answer: 'A Horizon (Topsoil)' },
+          { label: 'Layer 3 (Clay & washed minerals)', answer: 'B Horizon (Subsoil)' },
+          { label: 'Layer 4 (Broken rock fragments)', answer: 'C Horizon (Parent Material)' },
+          { label: 'Layer 5 (Solid unweathered rock)', answer: 'R Horizon (Bedrock)' }
+        ],
+        choices: ['O Horizon (Humus)', 'A Horizon (Topsoil)', 'B Horizon (Subsoil)', 'C Horizon (Parent Material)', 'R Horizon (Bedrock)'],
+        explanation: 'A soil profile runs from O Horizon (Humus), A Horizon (Topsoil), B Horizon (Subsoil), C Horizon (Weathered Parent Material), down to R Horizon (Solid Bedrock).'
+      },
+      {
+        id: 7, dok: 1, pts: 3, type: 'tf',
+        prompt: 'True or False: Pollution happens when harmful substances are introduced into the environment FASTER than nature can dilute or break them down.',
+        hint: 'Think about the official definition of pollution in your study guide.',
+        correct: true,
+        explanation: 'TRUE! Pollution occurs when harmful substances enter the air, water, or land faster than natural processes can dilute or break them down.'
+      },
+
+      // --- DOK 2: Skill & Concept Application (Q8–Q14, 4 pts each = 28 pts) ---
+      {
+        id: 8, dok: 2, pts: 4, type: 'sort',
+        prompt: 'Sort each natural resource into Renewable or Nonrenewable!',
+        subtext: 'Tap a category button for each of the 6 resources.',
+        hint: 'Ask yourself: Can Earth replace this during a human lifetime?',
+        categories: ['Renewable', 'Nonrenewable'],
+        items: [
+          { name: 'Geothermal heat', answer: 'Renewable' },
+          { name: 'Natural gas', answer: 'Nonrenewable' },
+          { name: 'Biomass (wood, crops)', answer: 'Renewable' },
+          { name: 'Copper ore', answer: 'Nonrenewable' },
+          { name: 'Moving water (hydro)', answer: 'Renewable' },
+          { name: 'Petroleum (oil)', answer: 'Nonrenewable' }
+        ],
+        explanation: 'Geothermal heat, biomass, and moving water are Renewable. Natural gas, copper ore, and petroleum take millions of years to form, so they are Nonrenewable.'
+      },
+      {
+        id: 9, dok: 2, pts: 4, type: 'mcq',
+        prompt: 'A city wants to rely ONLY on solar panels and wind turbines. Which limitation must they plan for, compared to fossil fuels?',
+        hint: 'What happens to solar and wind energy on cloudy, calm days?',
+        options: [
+          'Solar and wind are weather-dependent and can require expensive specialized equipment.',
+          'Solar and wind release huge amounts of carbon dioxide and greenhouse gases.',
+          'Solar and wind will completely run out in 5 years.',
+          'Solar and wind cannot be used to make electricity.'
+        ],
+        correct: 0,
+        explanation: 'Renewable energy like solar and wind is weather-dependent and needs expensive specialized equipment, whereas fossil fuels give dependable large amounts of energy using existing infrastructure—though they pollute and are finite.'
+      },
+      {
+        id: 10, dok: 2, pts: 4, type: 'sort',
+        prompt: 'Classify each human activity as a Positive or Negative consequence!',
+        subtext: 'Tap Positive or Negative for each environmental action.',
+        hint: 'Positive consequences conserve resources or restore habitats; negative ones harm ecosystems.',
+        categories: ['Positive', 'Negative'],
+        items: [
+          { name: 'Solar panel innovation', answer: 'Positive' },
+          { name: 'Recycling & water reclamation', answer: 'Positive' },
+          { name: 'Reforestation & nature preserves', answer: 'Positive' },
+          { name: 'Strip-mining & habitat destruction', answer: 'Negative' },
+          { name: 'Over-extracting groundwater', answer: 'Negative' },
+          { name: 'Heavy chemical fertilizers causing soil degradation', answer: 'Negative' }
+        ],
+        explanation: 'Clean energy innovation, recycling/water reclamation, and reforestation help Earth recover. Strip-mining, over-extracting water, and heavy chemical fertilizers damage ecosystems and soil.'
+      },
+      {
+        id: 11, dok: 2, pts: 4, type: 'match',
+        prompt: 'Match each environmental issue to its PRIMARY impact!',
+        diagram: () => getPollutionCardsSVG(),
+        hint: 'Match smog/acid rain, algal blooms, e-waste seepage, and habitat loss.',
+        pairs: [
+          { label: 'Air Pollution (vehicle exhaust, burning fossil fuels)', answer: 'Asthma, smog, and acid rain' },
+          { label: 'Water Pollution (sewage, agricultural runoff)', answer: 'Algal blooms & oxygen depletion' },
+          { label: 'Land Pollution (plastics, e-waste, mining spills)', answer: 'Poisons topsoil & seeps to groundwater' },
+          { label: 'Deforestation (cattle grazing, logging)', answer: 'Habitat loss, more CO2 & erosion' }
+        ],
+        choices: ['Asthma, smog, and acid rain', 'Algal blooms & oxygen depletion', 'Poisons topsoil & seeps to groundwater', 'Habitat loss, more CO2 & erosion'],
+        explanation: 'Air pollution causes respiratory issues and acid rain; water pollution triggers toxic algal blooms; land pollution poisons topsoil and groundwater; deforestation removes habitats and raises CO2.'
+      },
+      {
+        id: 12, dok: 2, pts: 4, type: 'mcq',
+        prompt: 'A farmer is drilling a well for drinking water. Looking at the Aquifer cross-section, which layer MUST the well reach, and what rock stops the water from draining further down?',
+        diagram: () => getAquiferSVG('labels'),
+        hint: 'Wells pump fresh water from the saturated layer sitting above dense solid rock.',
+        options: [
+          'Must reach the Aquifer (Groundwater); Impermeable Bedrock stops it from draining further.',
+          'Must reach the Unsaturated Zone; Topsoil stops it from draining further.',
+          'Must reach only the Soil Surface; Sandstone stops it from draining further.',
+          'Must reach the O Horizon; Loose gravel stops it from draining further.'
+        ],
+        correct: 0,
+        explanation: 'Wells are drilled down below the water table into the Aquifer (permeable rock holding groundwater). Impermeable Bedrock acts as a natural barrier beneath it.'
+      },
+      {
+        id: 13, dok: 2, pts: 4, type: 'mcq',
+        prompt: 'Which soil horizon is the MOST fertile (full of roots, earthworms, and microorganisms), and which horizon collects clay and minerals washed down by leaching?',
+        diagram: () => getSoilSVG('labels'),
+        hint: 'Check the A Horizon and the B Horizon!',
+        options: [
+          'Most fertile: A Horizon (Topsoil) • Collects leached clay/minerals: B Horizon (Subsoil)',
+          'Most fertile: C Horizon • Collects leached clay/minerals: R Horizon',
+          'Most fertile: R Horizon (Bedrock) • Collects leached clay/minerals: O Horizon',
+          'Most fertile: B Horizon • Collects leached clay/minerals: A Horizon'
+        ],
+        correct: 0,
+        explanation: 'The A Horizon (Topsoil) is the most fertile layer where roots and organisms thrive. The B Horizon (Subsoil) is denser and collects clay and minerals like iron washed down by leaching.'
+      },
+      {
+        id: 14, dok: 2, pts: 4, type: 'mcq',
+        prompt: 'How is soil formed over time?',
+        hint: 'It takes hundreds to thousands of years and involves BOTH rocks and living things.',
+        options: [
+          'Through physical and chemical weathering of rocks over hundreds to thousands of years, combined with decaying organic matter.',
+          'Overnight when rainwater mixes with pure sand.',
+          'Only from volcanic lava cooling down in 10 days.',
+          'By animals digging deep into solid granite bedrock.'
+        ],
+        correct: 0,
+        explanation: 'Soil forms slowly through physical and chemical weathering of rocks over hundreds to thousands of years, mixed with decaying organic matter (humus).'
+      },
+
+      // --- DOK 3: Strategic Thinking (Q15–Q20, 5 pts each = 30 pts) ---
+      {
+        id: 15, dok: 3, pts: 5, type: 'mcq',
+        prompt: 'A forested hillside is completely cleared for cattle grazing right before a week of heavy rain. What is the BEST prediction of the cause-and-effect chain?',
+        hint: 'Trees hold soil with their roots, provide habitats, and absorb CO2.',
+        options: [
+          'Animal habitats are destroyed, atmospheric CO2 increases, and bare ground suffers severe rain erosion.',
+          'Soil becomes richer, more animals move in, and CO2 levels drop immediately.',
+          'Groundwater stops infiltrating forever and no erosion happens.',
+          'Acid rain turns the hillside into solid granite.'
+        ],
+        correct: 0,
+        explanation: 'Deforestation destroys natural animal habitats, leaves fewer trees to absorb CO2 (raising CO2 levels), and leaves bare ground vulnerable to severe wind and rain erosion.'
+      },
+      {
+        id: 16, dok: 3, pts: 5, type: 'mcq',
+        prompt: 'A town builds an unlined landfill full of plastics and e-waste directly on top of sandstone and loose gravel. How can this turn into WATER pollution?',
+        hint: 'Remember: sandstone and loose gravel are PERMEABLE!',
+        options: [
+          'Sandstone and gravel are permeable, so hazardous chemicals can seep down through their connected pores into the underground aquifer.',
+          'Plastics evaporate into clouds and turn directly into freshwater.',
+          'Sandstone blocks all liquid so nothing can ever move downward.',
+          'E-waste turns the gravel into impermeable clay bedrock.'
+        ],
+        correct: 0,
+        explanation: 'Because sandstone and loose gravel are permeable rocks with connected pores, hazardous chemicals from the unlined landfill can seep deep underground and contaminate the groundwater aquifer.'
+      },
+      {
+        id: 17, dok: 3, pts: 5, type: 'mcq',
+        prompt: 'A river next to a large farm suddenly turns bright green with algae, and fish begin dying. Which chain of events explains this?',
+        hint: 'Look at what fertilizers in agricultural runoff do to waterways.',
+        options: [
+          'Water pollution from agricultural runoff (fertilizers) → toxic algal bloom → oxygen depletion in the water → aquatic organisms die.',
+          'Air pollution from cars → smog freezes the river → fish hibernate.',
+          'Deforestation → extra oxygen enters the river → fish swim away.',
+          'Land pollution → topsoil turns into bedrock → water disappears.'
+        ],
+        correct: 0,
+        explanation: 'Agricultural runoff containing fertilizers causes toxic algal blooms. As algae overgrow and decompose, they deplete oxygen in the waterway, killing fish and other aquatic organisms.'
+      },
+      {
+        id: 18, dok: 3, pts: 5, type: 'mcq',
+        prompt: 'Compare Site A and Site B below. Which site is BETTER for drilling a community drinking water well, and why?',
+        diagram: () => getTwoSitesSVG(),
+        hint: 'Water needs permeable rock to infiltrate and collect, with impermeable rock underneath to trap it.',
+        options: [
+          'Site B — because loose gravel and limestone are permeable (allowing water to infiltrate and fill the aquifer), while clay bedrock holds it in place.',
+          'Site A — because unbroken granite is permeable and pumps water faster.',
+          'Site A — because water always sits on top of solid granite.',
+          'Both sites are equally good.'
+        ],
+        correct: 0,
+        explanation: 'Site B is ideal because loose gravel and limestone are permeable layers that allow water to infiltrate and store in an aquifer, trapped above impermeable clay bedrock.'
+      },
+      {
+        id: 19, dok: 3, pts: 5, type: 'mcq',
+        prompt: 'An island community burns coal for electricity and wants to switch to 100% solar and wind. What is one major environmental BENEFIT and one practical LIMITATION?',
+        hint: 'Compare greenhouse gases with weather dependency!',
+        options: [
+          'Benefit: Greatly reduces greenhouse gases/air pollution. Limitation: Weather-dependent and requires expensive specialized equipment.',
+          'Benefit: Works identically in storms with zero equipment cost. Limitation: Releases more CO2 than coal.',
+          'Benefit: Coal lasts forever anyway. Limitation: Wind is nonrenewable.',
+          'Benefit: Solar energy poisons topsoil. Limitation: Wind causes acid rain.'
+        ],
+        correct: 0,
+        explanation: 'Switching from coal to solar and wind drastically lowers CO2 and air pollution, but the island must plan for weather dependency and the cost of specialized equipment (like batteries).'
+      },
+      {
+        id: 20, dok: 3, pts: 5, type: 'mcq',
+        prompt: 'A farm’s A Horizon (Topsoil) has lost nutrients and started eroding from over-farming and heavy chemical fertilizers. Which two-step strategy BEST restores it?',
+        hint: 'Think about adding organic matter (O Horizon) and stopping erosion.',
+        options: [
+          'Add organic matter/compost (rebuilding the O Horizon humus) AND reduce heavy chemical fertilizers while using conservation farming to prevent erosion.',
+          'Remove all topsoil down to the R Horizon bedrock and pave it.',
+          'Double the chemical fertilizers every week.',
+          'Cut down all surrounding trees so wind dries the soil.'
+        ],
+        correct: 0,
+        explanation: 'Adding organic matter rebuilds the nutrient-rich O Horizon (humus) that feeds the topsoil, while stopping heavy chemical fertilizers and erosion protects living organisms in the soil.'
+      },
+
+      // --- DOK 4: Extended Real-World Mission (Q21–Q24, 21 pts total) ---
+      {
+        id: 21, dok: 4, pts: 6, type: 'multi_select_reason',
+        prompt: 'Town Eco-Planner Challenge: Design a balanced energy plan for a growing city!',
+        subtext: 'Step 1: Select at least 2 renewable energy sources to replace fossil fuels. Step 2: Write 1–2 sentences explaining how your plan reduces CO2/climate warming AND handles weather dependency.',
+        hint: 'Mention terms like renewable, CO2, climate, weather, storage/battery, or backup.',
+        options: [
+          'Solar panels on rooftops & schools',
+          'Wind turbines along the coast',
+          'Hydroelectric power from moving river water',
+          'More coal-burning power plants (Not recommended)'
+        ],
+        correctIndices: [0, 1, 2],
+        minRequired: 2,
+        keywords: ['co2', 'carbon', 'climate', 'warming', 'weather', 'battery', 'batteries', 'store', 'backup', 'sun', 'wind', 'clean', 'pollution', 'renewable'],
+        explanation: 'Combining multiple renewable sources (like solar + wind + hydro) cuts CO2 emissions that drive climate warming, while energy diversity and battery storage solve weather dependency!'
+      },
+      {
+        id: 22, dok: 4, pts: 5, type: 'checkbox_exact',
+        prompt: 'Aquifer Protection Blueprint: Your city’s drinking water aquifer is shrinking and threatened by factory spills.',
+        subtext: 'Select the 3 STRONGEST scientific protections to save the water table and aquifer.',
+        hint: 'Think about recharge zones, impermeable barriers, and reducing over-extraction.',
+        options: [
+          'Preserve permeable recharge zones (sandstone/gravel areas) so rainwater can infiltrate cleanly.',
+          'Line landfills and waste sites with impermeable clay/shale so toxins cannot seep into groundwater.',
+          'Expand water reclamation and conservation programs to stop over-extracting the aquifer.',
+          'Dump untreated factory chemicals directly onto loose gravel.'
+        ],
+        correctIndices: [0, 1, 2],
+        explanation: 'Protecting recharge zones, using impermeable clay/shale liners to block seepage, and conserving/reclaiming water directly protect both the quantity and quality of the aquifer!'
+      },
+      {
+        id: 23, dok: 4, pts: 5, type: 'mcq',
+        prompt: 'Soil Profile Restoration Design: A strip-mine removed the O, A, and B Horizons, leaving bare C Horizon weathered rock. Which sequence BEST rebuilds healthy soil and biodiversity?',
+        hint: 'Start by stopping erosion, then add organic matter (humus), then plant roots!',
+        options: [
+          '1) Stabilize bare rock against erosion → 2) Add rich organic matter (humus/compost) to start O & A Horizons → 3) Plant native grasses/trees whose roots hold soil and restore animal habitats.',
+          '1) Spray chemical fertilizers directly on bare rock → 2) Remove the R Horizon bedrock → 3) Leave it barren for 2 days.',
+          '1) Pour oil on the C Horizon → 2) Cover with plastic trash → 3) Add heavy machinery.',
+          '1) Wait 1 week with no plants or organic matter and expect thick topsoil.'
+        ],
+        correct: 0,
+        explanation: 'Restoring soil after strip-mining starts with stabilizing bare C Horizon rock, rebuilding organic humus (O/A Horizons), and re-planting native vegetation to bring back roots, earthworms, and habitats.'
+      },
+      {
+        id: 24, dok: 4, pts: 5, type: 'checkbox_exact',
+        prompt: 'Master Scientist Final Synthesis: A coastal town faces coal smog (air), farm runoff algal blooms (water), plastic landfills (land), and hill deforestation (habitat).',
+        subtext: 'Select ALL 4 actions needed for a COMPLETE Earth-saving action plan!',
+        hint: 'Every single issue (Air, Water, Land, Habitat) needs a targeted scientific solution.',
+        options: [
+          'Air: Shift from burning coal to clean renewable energy (solar/wind/hydro) to cut smog & CO2.',
+          'Water: Reduce chemical fertilizer runoff and treat sewage before it reaches rivers.',
+          'Land: Recycle plastics/e-waste and seal landfills with impermeable liners.',
+          'Habitat: Start reforestation & nature preserves to restore habitats and stop erosion.'
+        ],
+        correctIndices: [0, 1, 2, 3],
+        explanation: 'You solved it like a true Master Earth Scientist! Tackling Air, Water, Land, and Habitat together creates a truly sustainable ecosystem for the future.'
+      }
+    ];
+
+    // ============================================================
+    // 3. STATE MANAGEMENT
+    // ============================================================
+    let studentName = '';
+    let examDate = '';
+    let activeQuestions = [];
+    let currentIdx = 0;
+    let totalScore = 0;
+    let resultsMap = {}; // id -> { earned, max, dok, prompt, explanation, userCorrect }
+    let currentSelection = null;
+
+    const ecoCheers = [
+      'Eco-Bot: You’re doing amazing! Keep exploring! 🌍',
+      'Eco-Bot: Science superpower activated! Read the clues! ⚡',
+      'Eco-Bot: Every great scientist thinks step-by-step! 🧠',
+      'Eco-Bot: You’re crushing this Grade 6 Science Quest! 🌟'
+    ];
+
+    // Default date to today
+    window.addEventListener('DOMContentLoaded', () => {
+      const today = new Date().toISOString().split('T')[0];
+      document.getElementById('exam-date').value = today;
+    });
+
+    function startExam() {
+      const nameInput = document.getElementById('student-name').value.trim();
+      const errEl = document.getElementById('name-error');
+      if (!nameInput) {
+        errEl.classList.remove('hidden');
+        document.getElementById('student-name').focus();
+        return;
+      }
+      errEl.classList.add('hidden');
+      studentName = nameInput;
+      examDate = document.getElementById('exam-date').value || new Date().toISOString().split('T')[0];
+
+      activeQuestions = [...questions];
+      currentIdx = 0;
+      totalScore = 0;
+      resultsMap = {};
+
+      document.getElementById('welcome-screen').classList.add('hidden');
+      document.getElementById('results-screen').classList.add('hidden');
+      document.getElementById('certificate-section').classList.add('hidden');
+      document.getElementById('quiz-header').classList.remove('hidden');
+      document.getElementById('quiz-screen').classList.remove('hidden');
+
+      renderQuestion();
+    }
+
+    function getDokColor(dok) {
+      if (dok === 1) return { bg: 'bg-emerald-100', text: 'text-emerald-800', label: 'DOK 1: Recall & Discover' };
+      if (dok === 2) return { bg: 'bg-sky-100', text: 'text-sky-800', label: 'DOK 2: Skill & Concept' };
+      if (dok === 3) return { bg: 'bg-amber-100', text: 'text-amber-800', label: 'DOK 3: Strategic Thinking' };
+      return { bg: 'bg-rose-100', text: 'text-rose-800', label: 'DOK 4: Real-World Mission' };
+    }
+
+    function toggleHint() {
+      const box = document.getElementById('hint-box');
+      box.classList.toggle('hidden');
+    }
+
+    function renderQuestion() {
+      const q = activeQuestions[currentIdx];
+      currentSelection = null;
+
+      // Header updates
+      document.getElementById('header-q-num').textContent = currentIdx + 1;
+      document.getElementById('progress-text').textContent = `${currentIdx + 1} / ${activeQuestions.length}`;
+      const pct = ((currentIdx + 1) / activeQuestions.length) * 100;
+      document.getElementById('progress-bar').style.width = `${pct}%`;
+
+      const dokInfo = getDokColor(q.dok);
+      const dokBadge = document.getElementById('dok-badge');
+      dokBadge.className = `text-xs font-bold px-2.5 py-0.5 rounded-full ${dokInfo.bg} ${dokInfo.text}`;
+      dokBadge.textContent = dokInfo.label;
+
+      document.getElementById('live-score').textContent = totalScore;
+      document.getElementById('ecobot-cheer').textContent = ecoCheers[currentIdx % ecoCheers.length];
+      document.getElementById('question-points-badge').textContent = `${q.pts} pts`;
+
+      // Hide hint & feedback
+      document.getElementById('hint-box').classList.add('hidden');
+      document.getElementById('hint-text').textContent = q.hint;
+      document.getElementById('feedback-box').classList.add('hidden');
+      document.getElementById('submit-row').classList.remove('hidden');
+      document.getElementById('validation-msg').textContent = '';
+
+      // Prompt
+      document.getElementById('question-prompt').textContent = `${currentIdx + 1}. ${q.prompt}`;
+      document.getElementById('question-subtext').textContent = q.subtext || '';
+
+      // Diagram
+      const diag = document.getElementById('diagram-container');
+      if (q.diagram) {
+        diag.innerHTML = q.diagram();
+        diag.classList.remove('hidden');
+      } else {
+        diag.innerHTML = '';
+        diag.classList.add('hidden');
+      }
+
+      // Render answer UI by type
+      const area = document.getElementById('answer-area');
+      area.innerHTML = '';
+
+      if (q.type === 'mcq') {
+        const letters = ['A', 'B', 'C', 'D'];
+        area.innerHTML = `<div class="space-y-3">${q.options.map((opt, idx) => `
+          <button type="button" onclick="selectMCQ(${idx})" data-opt="${idx}"
+            class="option-card w-full text-left p-4 rounded-2xl border-2 border-slate-200 bg-white flex items-start gap-3 font-semibold text-slate-800">
+            <span class="w-8 h-8 rounded-xl bg-slate-100 text-slate-700 font-display font-bold flex items-center justify-center shrink-0">${letters[idx]}</span>
+            <span class="pt-0.5">${opt}</span>
+          </button>`).join('')}</div>`;
+      } else if (q.type === 'tf') {
+        area.innerHTML = `<div class="grid grid-cols-2 gap-4">
+          <button type="button" onclick="selectTF(true)" id="tf-true" class="option-card p-5 rounded-2xl border-2 border-slate-200 bg-white font-display font-bold text-xl text-emerald-700">✅ TRUE</button>
+          <button type="button" onclick="selectTF(false)" id="tf-false" class="option-card p-5 rounded-2xl border-2 border-slate-200 bg-white font-display font-bold text-xl text-rose-700">❌ FALSE</button>
+        </div>`;
+      } else if (q.type === 'match') {
+        area.innerHTML = `<div class="space-y-3">${q.pairs.map((p, idx) => `
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-slate-50 p-3.5 rounded-2xl border border-slate-200">
+            <span class="font-bold text-slate-800 text-sm sm:text-base">${p.label}</span>
+            <select id="match-${idx}" class="px-3 py-2 rounded-xl border-2 border-slate-300 bg-white font-bold text-slate-800 focus:border-teal-500 focus:outline-none">
+              <option value="">-- Choose match --</option>
+              ${q.choices.map(c => `<option value="${c}">${c}</option>`).join('')}
+            </select>
+          </div>`).join('')}</div>`;
+      } else if (q.type === 'sort') {
+        currentSelection = {};
+        area.innerHTML = `<div class="space-y-3">${q.items.map((item, idx) => `
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-slate-50 p-3.5 rounded-2xl border border-slate-200">
+            <span class="font-bold text-slate-800">${item.name}</span>
+            <div class="flex gap-2">
+              ${q.categories.map(cat => `
+                <button type="button" onclick="selectSort(${idx}, '${cat}', this)"
+                  class="sort-btn-${idx} px-4 py-2 rounded-xl border-2 border-slate-300 bg-white font-bold text-sm text-slate-700 hover:border-teal-500 transition">
+                  ${cat}
+                </button>`).join('')}
+            </div>
+          </div>`).join('')}</div>`;
+      } else if (q.type === 'checkbox_exact') {
+        area.innerHTML = `<div class="space-y-3">${q.options.map((opt, idx) => `
+          <label class="option-card flex items-start gap-3 p-4 rounded-2xl border-2 border-slate-200 bg-white cursor-pointer font-semibold text-slate-800">
+            <input type="checkbox" id="chk-${idx}" value="${idx}" class="w-5 h-5 mt-0.5 accent-teal-600 shrink-0"/>
+            <span>${opt}</span>
+          </label>`).join('')}</div>`;
+      } else if (q.type === 'multi_select_reason') {
+        area.innerHTML = `
+          <div class="space-y-2.5">${q.options.map((opt, idx) => `
+            <label class="option-card flex items-start gap-3 p-3.5 rounded-2xl border-2 border-slate-200 bg-white cursor-pointer font-semibold text-slate-800">
+              <input type="checkbox" id="chk-${idx}" value="${idx}" class="w-5 h-5 mt-0.5 accent-teal-600 shrink-0"/>
+              <span>${opt}</span>
+            </label>`).join('')}
+          </div>
+          <div class="mt-4">
+            <label for="reason-text" class="block text-sm font-bold text-slate-700 mb-1.5">Your Short Explanation (1–2 sentences):</label>
+            <textarea id="reason-text" rows="3" placeholder="Explain how your renewable choices reduce CO2/climate warming and how you would handle cloudy/calm weather..."
+              class="w-full p-3.5 rounded-2xl border-2 border-slate-300 focus:border-teal-500 focus:outline-none font-semibold text-slate-800 bg-white"></textarea>
+          </div>`;
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function selectMCQ(idx) {
+      currentSelection = idx;
+      document.querySelectorAll('[data-opt]').forEach(btn => {
+        btn.classList.remove('border-teal-600', 'bg-teal-50', 'ring-2', 'ring-teal-200');
+        btn.classList.add('border-slate-200', 'bg-white');
+      });
+      const chosen = document.querySelector(`[data-opt="${idx}"]`);
+      chosen.classList.remove('border-slate-200', 'bg-white');
+      chosen.classList.add('border-teal-600', 'bg-teal-50', 'ring-2', 'ring-teal-200');
+    }
+
+    function selectTF(val) {
+      currentSelection = val;
+      document.getElementById('tf-true').className = `option-card p-5 rounded-2xl border-2 font-display font-bold text-xl text-emerald-700 ${val === true ? 'border-emerald-600 bg-emerald-50 ring-2 ring-emerald-200' : 'border-slate-200 bg-white'}`;
+      document.getElementById('tf-false').className = `option-card p-5 rounded-2xl border-2 font-display font-bold text-xl text-rose-700 ${val === false ? 'border-rose-600 bg-rose-50 ring-2 ring-rose-200' : 'border-slate-200 bg-white'}`;
+    }
+
+    function selectSort(itemIdx, category, el) {
+      currentSelection[itemIdx] = category;
+      document.querySelectorAll(`.sort-btn-${itemIdx}`).forEach(b => {
+        b.classList.remove('border-teal-600', 'bg-teal-600', 'text-white');
+        b.classList.add('border-slate-300', 'bg-white', 'text-slate-700');
+      });
+      el.classList.remove('border-slate-300', 'bg-white', 'text-slate-700');
+      el.classList.add('border-teal-600', 'bg-teal-600', 'text-white');
+    }
+
+    function submitCurrentAnswer() {
+      const q = activeQuestions[currentIdx];
+      const msg = document.getElementById('validation-msg');
+      let earned = 0;
+      let isFull = false;
+
+      if (q.type === 'mcq' || q.type === 'tf') {
+        if (currentSelection === null) {
+          msg.textContent = 'Please select an answer first!';
+          return;
+        }
+        isFull = currentSelection === q.correct;
+        earned = isFull ? q.pts : 0;
+      } else if (q.type === 'match') {
+        let correctCount = 0;
+        for (let i = 0; i < q.pairs.length; i++) {
+          const val = document.getElementById(`match-${i}`).value;
+          if (!val) {
+            msg.textContent = 'Please match every item before checking!';
+            return;
+          }
+          if (val === q.pairs[i].answer) correctCount++;
+        }
+        earned = Math.round((correctCount / q.pairs.length) * q.pts);
+        isFull = correctCount === q.pairs.length;
+      } else if (q.type === 'sort') {
+        let correctCount = 0;
+        for (let i = 0; i < q.items.length; i++) {
+          if (!currentSelection || !currentSelection[i]) {
+            msg.textContent = 'Please classify every item into a category!';
+            return;
+          }
+          if (currentSelection[i] === q.items[i].answer) correctCount++;
+        }
+        earned = Math.round((correctCount / q.items.length) * q.pts);
+        isFull = correctCount === q.items.length;
+      } else if (q.type === 'checkbox_exact') {
+        const checked = [];
+        q.options.forEach((_, idx) => {
+          if (document.getElementById(`chk-${idx}`).checked) checked.push(idx);
+        });
+        if (checked.length === 0) {
+          msg.textContent = 'Please select at least one option!';
+          return;
+        }
+        const correctMatches = checked.filter(i => q.correctIndices.includes(i)).length;
+        const wrongCount = checked.filter(i => !q.correctIndices.includes(i)).length;
+        if (correctMatches === q.correctIndices.length && wrongCount === 0) {
+          earned = q.pts;
+          isFull = true;
+        } else {
+          earned = Math.max(0, Math.round(((correctMatches - wrongCount) / q.correctIndices.length) * q.pts));
+        }
+      } else if (q.type === 'multi_select_reason') {
+        const checked = [];
+        q.options.forEach((_, idx) => {
+          if (document.getElementById(`chk-${idx}`).checked) checked.push(idx);
+        });
+        const reason = document.getElementById('reason-text').value.trim().toLowerCase();
+        if (checked.length < q.minRequired || reason.length < 10) {
+          msg.textContent = 'Select at least 2 energy choices and write a short explanation!';
+          return;
+        }
+        const goodChoices = checked.filter(i => q.correctIndices.includes(i)).length;
+        const hasCoal = checked.includes(3);
+        const choicePts = hasCoal ? 1 : Math.min(3, goodChoices + 1);
+        const kwHits = q.keywords.filter(k => reason.includes(k)).length;
+        const reasonPts = kwHits >= 2 ? 3 : kwHits === 1 ? 2 : 1;
+        earned = Math.min(q.pts, choicePts + reasonPts);
+        isFull = earned >= q.pts;
+      }
+
+      msg.textContent = '';
+      totalScore += earned;
+      document.getElementById('live-score').textContent = totalScore;
+
+      // Save result
+      resultsMap[q.id] = {
+        earned,
+        max: q.pts,
+        dok: q.dok,
+        prompt: q.prompt,
+        explanation: q.explanation,
+        isFull,
+        qRef: q
+      };
+
+      // Hide submit row & show instant feedback
+      document.getElementById('submit-row').classList.add('hidden');
+      const fb = document.getElementById('feedback-box');
+      fb.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-300', 'text-emerald-900', 'bg-amber-50', 'border-amber-300', 'text-amber-900');
+
+      if (isFull) {
+        fb.classList.add('bg-emerald-50', 'border-emerald-300', 'text-emerald-900');
+        document.getElementById('feedback-icon').textContent = '🌟';
+        document.getElementById('feedback-title').textContent = 'Awesome Job! Full Marks!';
+        document.getElementById('feedback-ecobot').textContent = `Eco-Bot: Woo-hoo, ${studentName}! Your Earth Science brain is shining!`;
+      } else {
+        fb.classList.add('bg-amber-50', 'border-amber-300', 'text-amber-900');
+        document.getElementById('feedback-icon').textContent = '💡';
+        document.getElementById('feedback-title').textContent = earned > 0 ? 'Great Effort! Partial Credit!' : 'Good Try — Let’s Learn Together!';
+        document.getElementById('feedback-ecobot').textContent = `Eco-Bot: Don't worry, ${studentName}! Mistakes help your brain grow stronger!`;
+      }
+      document.getElementById('feedback-pts').textContent = `+${earned} / ${q.pts} pts`;
+      document.getElementById('feedback-explanation').textContent = q.explanation;
+
+      document.getElementById('next-btn').textContent = (currentIdx === activeQuestions.length - 1) ? '🏁 See My Final Score!' : 'Next Question ➜';
+    }
+
+    function nextQuestion() {
+      if (currentIdx < activeQuestions.length - 1) {
+        currentIdx++;
+        renderQuestion();
+      } else {
+        showResults();
+      }
+    }
+
+    function showResults() {
+      document.getElementById('quiz-header').classList.add('hidden');
+      document.getElementById('quiz-screen').classList.add('hidden');
+      document.getElementById('certificate-section').classList.add('hidden');
+      document.getElementById('results-screen').classList.remove('hidden');
+
+      const maxPossible = activeQuestions.reduce((sum, q) => sum + q.pts, 0);
+      const pct = Math.round((totalScore / maxPossible) * 100);
+
+      document.getElementById('res-student-name').textContent = studentName;
+      document.getElementById('res-total-score').textContent = `${totalScore} / ${maxPossible}`;
+      document.getElementById('res-percent').textContent = `${pct}%`;
+
+      let badge = 'Rising Earth Explorer';
+      let badgeMsg = 'Great start! Review the missed questions to level up to Master!';
+      if (pct >= 90) {
+        badge = '🏆 Master Earth Scientist!';
+        badgeMsg = 'Phenomenal score! You are 100% ready to ace your Grade 6 Science exam!';
+        launchConfetti();
+      } else if (pct >= 75) {
+        badge = '🌟 Eco-Hero Scholar';
+        badgeMsg = 'Awesome mastery! Just a quick review of any missed items for 100%!';
+        launchConfetti();
+      } else if (pct >= 60) {
+        badge = '🌱 Nature Detective';
+        badgeMsg = 'Nice effort! Practice the missed questions to boost your confidence!';
+      }
+
+      document.getElementById('res-badge').textContent = badge;
+      document.getElementById('res-badge-msg').textContent = badgeMsg;
+
+      // DOK Breakdown
+      const dokTotals = { 1: { e: 0, m: 0 }, 2: { e: 0, m: 0 }, 3: { e: 0, m: 0 }, 4: { e: 0, m: 0 } };
+      Object.values(resultsMap).forEach(r => {
+        dokTotals[r.dok].e += r.earned;
+        dokTotals[r.dok].m += r.max;
+      });
+
+      const grid = document.getElementById('dok-breakdown-grid');
+      grid.innerHTML = [1, 2, 3, 4].map(d => {
+        const info = getDokColor(d);
+        const { e, m } = dokTotals[d];
+        const p = m > 0 ? Math.round((e / m) * 100) : 0;
+        return `
+        <div class="rounded-2xl p-4 border-2 ${info.bg} border-white shadow-sm">
+          <div class="text-xs font-extrabold uppercase ${info.text}">${info.label}</div>
+          <div class="text-2xl font-display font-bold text-slate-900 mt-1">${e} / ${m} <span class="text-sm font-bold text-slate-600">(${p}%)</span></div>
+          <div class="w-full h-2.5 bg-white/70 rounded-full overflow-hidden mt-2">
+            <div class="h-full bg-teal-600 rounded-full" style="width:${p}%"></div>
+          </div>
+        </div>`;
+      }).join('');
+
+      // Missed Review List
+      const missed = Object.values(resultsMap).filter(r => !r.isFull);
+      const listEl = document.getElementById('missed-review-list');
+      const retryBtn = document.getElementById('retry-missed-btn');
+      if (missed.length === 0) {
+        retryBtn.classList.add('hidden');
+        listEl.innerHTML = `<div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 font-bold text-emerald-800 text-center">🎉 Perfect Score! You got every single question right!</div>`;
+      } else {
+        retryBtn.classList.remove('hidden');
+        listEl.innerHTML = missed.map(m => `
+          <div class="p-4 rounded-2xl bg-amber-50/70 border border-amber-200">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-display font-bold text-slate-900">${m.prompt}</span>
+              <span class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-amber-200 text-amber-900 shrink-0">${m.earned}/${m.max} pts</span>
+            </div>
+            <p class="text-sm font-semibold text-slate-700 mt-1.5">${m.explanation}</p>
+          </div>`).join('');
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function retryMissed() {
+      const missedQs = Object.values(resultsMap).filter(r => !r.isFull).map(r => r.qRef);
+      if (missedQs.length === 0) return;
+      activeQuestions = missedQs;
+      currentIdx = 0;
+      totalScore = 0;
+      resultsMap = {};
+      document.getElementById('results-screen').classList.add('hidden');
+      document.getElementById('quiz-header').classList.remove('hidden');
+      document.getElementById('quiz-screen').classList.remove('hidden');
+      renderQuestion();
+    }
+
+    function restartExam() {
+      activeQuestions = [...questions];
+      currentIdx = 0;
+      totalScore = 0;
+      resultsMap = {};
+      document.getElementById('results-screen').classList.add('hidden');
+      document.getElementById('quiz-header').classList.remove('hidden');
+      document.getElementById('quiz-screen').classList.remove('hidden');
+      renderQuestion();
+    }
+
+    function showCertificate() {
+      document.getElementById('results-screen').classList.add('hidden');
+      document.getElementById('certificate-section').classList.remove('hidden');
+      const maxPossible = activeQuestions.reduce((sum, q) => sum + q.pts, 0);
+      document.getElementById('cert-name').textContent = studentName;
+      document.getElementById('cert-score').textContent = `${totalScore} / ${maxPossible}`;
+      document.getElementById('cert-rank').textContent = document.getElementById('res-badge').textContent.replace(/[🏆🌟🌱]\s?/g, '');
+      document.getElementById('cert-date').textContent = examDate;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function backToResults() {
+      document.getElementById('certificate-section').classList.add('hidden');
+      document.getElementById('results-screen').classList.remove('hidden');
+    }
+
+    // Simple Confetti Celebration
+    function launchConfetti() {
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const colors = ['#14b8a6', '#0ea5e9', '#f59e0b', '#f43f5e', '#22c55e'];
+      const pieces = Array.from({ length: 90 }, () => ({
+        x: Math.random() * canvas.width,
+        y: -20 - Math.random() * 200,
+        r: 4 + Math.random() * 6,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        vy: 3 + Math.random() * 4,
+        vx: (Math.random() - 0.5) * 3
+      }));
+      let frame = 0;
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        pieces.forEach(p => {
+          p.y += p.vy;
+          p.x += p.vx;
+          ctx.fillStyle = p.color;
+          ctx.fillRect(p.x, p.y, p.r, p.r * 1.4);
+        });
+        frame++;
+        if (frame < 160) requestAnimationFrame(draw);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      draw();
+    }
+  </script>
+</body>
+</html>
